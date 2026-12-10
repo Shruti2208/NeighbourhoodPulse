@@ -18,7 +18,7 @@ import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
-class RealPostcodeRepositoryTest {
+class PostcodeRepositoryImplTest {
     @Test
     fun normalizesTheRequestAndKeepsTheApiPostcodeAndLocation() = runTest {
         val repository = repository {
@@ -95,14 +95,14 @@ class RealPostcodeRepositoryTest {
         )
     }
 
-    private fun repository(interceptor: Interceptor): RealPostcodeRepository {
+    private fun repository(interceptor: Interceptor): PostcodeRepositoryImpl {
         val api = Retrofit.Builder()
             .baseUrl("https://postcodes.example/")
             .client(OkHttpClient.Builder().addInterceptor(interceptor).build())
             .addConverterFactory(JsonFormat.asConverterFactory(JSON))
             .build()
             .create(PostcodesApi::class.java)
-        return RealPostcodeRepository(api)
+        return PostcodeRepositoryImpl(api)
     }
 
     private fun response(chain: Interceptor.Chain, code: Int, json: String): Response =

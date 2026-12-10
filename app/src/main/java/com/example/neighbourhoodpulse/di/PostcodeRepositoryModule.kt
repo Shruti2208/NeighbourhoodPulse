@@ -1,6 +1,6 @@
 package com.example.neighbourhoodpulse.di
 
-import com.example.neighbourhoodpulse.data.repository.RealPostcodeRepository
+import com.example.neighbourhoodpulse.data.repository.PostcodeRepositoryImpl
 import com.example.neighbourhoodpulse.domain.postcode.PostcodeRepository
 import dagger.Binds
 import dagger.Module
@@ -14,5 +14,5 @@ abstract class PostcodeRepositoryModule {
     // Hilt supplies this implementation whenever a ViewModel asks for PostcodeRepository.
     @Binds
     @ViewModelScoped
-    abstract fun bindPostcodeRepository(repository: RealPostcodeRepository): PostcodeRepository
+    abstract fun bindPostcodeRepository(repository: PostcodeRepositoryImpl): PostcodeRepository
 }

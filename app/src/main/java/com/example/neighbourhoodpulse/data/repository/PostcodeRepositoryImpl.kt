@@ -10,7 +10,7 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlinx.serialization.SerializationException
 
-class RealPostcodeRepository @Inject constructor(
+class PostcodeRepositoryImpl @Inject constructor(
     private val api: PostcodesApi,
 ) : PostcodeRepository {
     override suspend fun lookup(postcode: String): PostcodeLookupResult {
