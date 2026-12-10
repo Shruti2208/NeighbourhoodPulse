@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">Neighbourhood Pulse</string>
+    <string name="postcode_screen_heading">Know your neighbourhood.</string>
+    <string name="postcode_screen_description">Explore recorded crime around a UK postcode.</string>
+    <string name="postcode_label">Enter a UK postcode</string>
+    <string name="postcode_example">e.g. SW1A 1AA</string>
+    <string name="explore_area">Explore area</string>
+    <string name="postcode_loading">Looking up postcode…</string>
+    <string name="postcode_lookup_error">Couldn’t look up %1$s. Check your connection or try again shortly.</string>
+    <string name="postcode_not_found">Couldn’t find %1$s. Check the postcode and try again.</string>
+    <string name="postcode_coordinates_unavailable">Coordinates are unavailable for %1$s.</string>
+    <string name="postcode_invalid_response">Postcodes.io returned an unreadable result for %1$s.</string>
+    <string name="retry_lookup">Retry</string>
+    <string name="submitted_postcode">Submitted: %1$s</string>
+    <string name="recorded_crime">Recorded crime</string>
+    <string name="recorded_crime_description">Explore the types of incidents recorded.</string>
+    <string name="monthly_data">Monthly data</string>
+    <string name="monthly_data_description">Crime data is published by reporting month.</string>
+    <string name="official_sources">Official sources</string>
+    <string name="official_sources_description">Public police data with clear limitations.</string>
+    <string name="recorded_crime_note">Recorded crime figures can’t tell you how safe an area is.</string>
+    <string name="crime_data_source">Source: data.police.uk</string>
+    <string name="postcode_data_source">Postcode data: Postcodes.io</string>
 </resources>
