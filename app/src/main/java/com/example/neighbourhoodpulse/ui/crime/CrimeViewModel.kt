@@ -36,6 +36,11 @@ class CrimeViewModel @Inject constructor(
         startLookup(CrimeUiState(location))
     }
 
+    fun resetLookup() {
+        lookupJob?.cancel()
+        _uiState.value = CrimeUiState()
+    }
+
     fun selectMonth(month: String) {
         val state = uiState.value
         if (month == state.selectedMonth || month !in state.availableMonths) return

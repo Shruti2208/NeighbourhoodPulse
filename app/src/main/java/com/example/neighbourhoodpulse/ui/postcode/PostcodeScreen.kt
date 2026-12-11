@@ -37,10 +37,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,11 +59,14 @@ import com.example.neighbourhoodpulse.ui.theme.White
 
 @Composable internal fun PostcodeScreen(
     uiState: PostcodeUiState,
+    savedPostcodes: Set<String>,
     onPostcodeChanged: (String) -> Unit,
     onSubmit: () -> Boolean,
     onRetry: () -> Boolean,
+    onSavedPlaceSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focusManager = LocalFocusManager.current
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -89,6 +94,16 @@ import com.example.neighbourhoodpulse.ui.theme.White
                             onSubmit = onSubmit,
                             onRetry = onRetry,
                         )
+                        if (savedPostcodes.isNotEmpty()) {
+                            SavedPlacesSection(
+                                postcodes = savedPostcodes,
+                                enabled = !uiState.isLoading,
+                                onOpen = { postcode ->
+                                    focusManager.clearFocus()
+                                    onSavedPlaceSelected(postcode)
+                                },
+                            )
+                        }
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             FeatureRow(
                                 R.drawable.ic_postcode_chart,
@@ -109,6 +124,40 @@ import com.example.neighbourhoodpulse.ui.theme.White
                         DataNote(R.string.recorded_crime_note,
                             MaterialTheme.colorScheme.secondaryContainer)
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedPlacesSection(
+    postcodes: Set<String>,
+    enabled: Boolean,
+    onOpen: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.saved_places),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        for (postcode in postcodes.sorted()) {
+            Surface(
+                onClick = { onOpen(postcode) },
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(painterResource(R.drawable.ic_postcode_place), contentDescription = null)
+                    Text(postcode, modifier = Modifier.weight(1f))
+                    Icon(painterResource(R.drawable.ic_postcode_arrow), contentDescription = null)
                 }
             }
         }
@@ -357,9 +406,11 @@ import com.example.neighbourhoodpulse.ui.theme.White
     NeighbourhoodPulseTheme {
         PostcodeScreen(
             uiState = PostcodeUiState(),
+            savedPostcodes = setOf("SW1A 1AA"),
             onPostcodeChanged = {},
             onSubmit = { false },
             onRetry = { false },
+            onSavedPlaceSelected = {},
         )
     }
 }

@@ -16,6 +16,10 @@
     <string name="recorded_crime">Recorded crime</string>
     <string name="crime_loading">Loading crime data…</string>
     <string name="back_to_search">Back to search</string>
+    <string name="saved_places">Saved places</string>
+    <string name="save_place">Save place</string>
+    <string name="remove_saved_place">Remove saved place</string>
+    <string name="saved_places_error">Couldn’t update saved places. Try again.</string>
     <string name="crime_reporting_month">Reporting month</string>
     <string name="crime_incident_total">Recorded incidents</string>
     <string name="crime_no_records">No records returned for this area and month.</string>

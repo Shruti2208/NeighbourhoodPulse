@@ -28,6 +28,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,6 +56,7 @@ import com.example.neighbourhoodpulse.domain.crime.StreetCrimeReport
 import com.example.neighbourhoodpulse.domain.postcode.ResolvedPostcode
 import com.example.neighbourhoodpulse.ui.components.DataNote
 import com.example.neighbourhoodpulse.ui.components.postcodeAreaLabel
+import com.example.neighbourhoodpulse.ui.postcode.SavedPlacesUiState
 import com.example.neighbourhoodpulse.ui.theme.ForestGreen
 import com.example.neighbourhoodpulse.ui.theme.White
 import java.text.NumberFormat
@@ -63,6 +65,8 @@ import java.text.NumberFormat
 internal fun CrimeResultsScreen(
     location: ResolvedPostcode,
     state: CrimeUiState,
+    savedPlacesState: SavedPlacesUiState,
+    onSavedPlaceChanged: (Boolean) -> Unit,
     onBack: () -> Unit,
     onMonthSelected: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
@@ -104,6 +108,24 @@ internal fun CrimeResultsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     ResultsLocation(location)
+                    val isSaved = location.postcode in savedPlacesState.postcodes
+                    Column {
+                        OutlinedButton(
+                            onClick = { onSavedPlaceChanged(!isSaved) },
+                            enabled = !savedPlacesState.isBusy,
+                        ) {
+                            val label = if (isSaved) R.string.remove_saved_place else R.string.save_place
+                            Text(stringResource(label))
+                        }
+                        if (savedPlacesState.hasError) {
+                            Text(
+                                text = stringResource(R.string.saved_places_error),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
                     state.selectedMonth?.let { month ->
                         ReportingMonthPicker(
                             selectedMonth = month,

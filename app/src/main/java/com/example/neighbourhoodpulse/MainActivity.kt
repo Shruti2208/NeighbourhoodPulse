@@ -32,6 +32,7 @@ import com.example.neighbourhoodpulse.ui.crime.CrimeViewModel
 import com.example.neighbourhoodpulse.ui.crimeDetails.CrimeDetailsScreen
 import com.example.neighbourhoodpulse.ui.postcode.PostcodeScreen
 import com.example.neighbourhoodpulse.ui.postcode.PostcodeViewModel
+import com.example.neighbourhoodpulse.ui.postcode.SavedPlacesViewModel
 import com.example.neighbourhoodpulse.ui.theme.ForestGreen
 import com.example.neighbourhoodpulse.ui.theme.NeighbourhoodPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -44,6 +45,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private val postcodeViewModel: PostcodeViewModel by viewModels()
     private val crimeViewModel: CrimeViewModel by viewModels()
+    private val savedPlacesViewModel: SavedPlacesViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +61,7 @@ class MainActivity : ComponentActivity() {
             NeighbourhoodPulseTheme {
                 val uiState by postcodeViewModel.uiState.collectAsStateWithLifecycle()
                 val crimeState by crimeViewModel.uiState.collectAsStateWithLifecycle()
+                val savedPlacesState by savedPlacesViewModel.uiState.collectAsStateWithLifecycle()
                 val resultsLocation = uiState.resolvedPostcode.takeIf { uiState.showResults }
                 val resultsState = crimeState.takeIf { it.location == resultsLocation }
                 val failure = resultsState?.status as? CrimeLookupStatus.Failed
@@ -89,9 +92,11 @@ class MainActivity : ComponentActivity() {
                     if (resultsLocation == null) {
                         PostcodeScreen(
                             uiState = uiState,
+                            savedPostcodes = savedPlacesState.postcodes,
                             onPostcodeChanged = postcodeViewModel::onPostcodeChanged,
                             onSubmit = postcodeViewModel::submitPostcode,
                             onRetry = postcodeViewModel::retryLookup,
+                            onSavedPlaceSelected = ::openSavedPlace,
                             modifier = screenModifier,
                         )
                     } else {
@@ -115,6 +120,10 @@ class MainActivity : ComponentActivity() {
                                     location = resultsLocation,
                                     status = CrimeLookupStatus.Loading,
                                 ),
+                                savedPlacesState = savedPlacesState,
+                                onSavedPlaceChanged = { isSaved ->
+                                    savedPlacesViewModel.setSaved(resultsLocation.postcode, isSaved)
+                                },
                                 onBack = ::backToSearch,
                                 onMonthSelected = crimeViewModel::selectMonth,
                                 onCategorySelected = crimeViewModel::openCategoryDetails,
@@ -126,6 +135,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun openSavedPlace(postcode: String) {
+        if (postcodeViewModel.uiState.value.isLoading) return
+        // A saved place always starts at the latest month, even if an older one was open before.
+        crimeViewModel.resetLookup()
+        postcodeViewModel.onPostcodeChanged(postcode)
+        postcodeViewModel.submitPostcode()
     }
 
     private fun backToSearch() {

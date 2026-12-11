@@ -59,6 +59,27 @@ class CrimeViewModelTest {
     }
 
     @Test
+    fun reopeningTheSamePostcodeAfterResetLoadsTheLatestMonth() = runTest {
+        val repository = TestCrimeRepository()
+        val viewModel = CrimeViewModel(repository)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+        viewModel.selectMonth("2026-09")
+        advanceUntilIdle()
+
+        viewModel.resetLookup()
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+
+        assertEquals("2026-10", viewModel.uiState.value.selectedMonth)
+        assertEquals(2, repository.monthLookups)
+        assertEquals(
+            listOf(LONDON to "2026-10", LONDON to "2026-09", LONDON to "2026-10"),
+            repository.crimeLookups,
+        )
+    }
+
+    @Test
     fun retryUsesTheOriginalLocationAndReportingMonth() = runTest {
         var septemberAttempts = 0
         val repository = TestCrimeRepository { location, month ->
