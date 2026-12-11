@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="80"
+    android:viewportHeight="80">
+    <group>
+        <clip-path android:pathData="M40,0 A40,40 0,1 1,40 80 A40,40 0,1 1,40 0 Z" />
+        <group android:translateX="-14" android:translateY="-14">
+            <path
+                android:fillColor="@color/launcher_background"
+                android:pathData="M0,0 H108 V108 H0 Z" />
+            <path
+                android:fillColor="@color/launcher_hill"
+                android:pathData="M0,98 C30,99 43,76 69,69 C85,65 96,66 108,54 V108 H0 Z" />
+            <path
+                android:fillColor="@color/launcher_ridge"
+                android:pathData="M0,108 C32,107 50,98 68,86 C83,76 94,77 108,71 V108 Z" />
+            <path
+                android:fillColor="@color/launcher_pin"
+                android:fillType="evenOdd"
+                android:pathData="M54,24 C71,24 83,36 83,51 C83,64 73,73 58,84 Q54,87 50,84 C35,73 25,64 25,51 C25,36 37,24 54,24 Z M34,50 L45,42 Q47,40 49,42 L57,49 L69,39 Q71,37 73,39 Q75,41 73,43 L59,55 Q57,57 55,55 L47,48 L38,55 Q36,57 34,55 Q31,53 34,50 Z" />
+        </group>
+    </group>
+</vector>
