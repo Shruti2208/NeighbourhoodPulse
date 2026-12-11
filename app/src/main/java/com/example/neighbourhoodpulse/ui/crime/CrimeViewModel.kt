@@ -23,10 +23,12 @@ class CrimeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(CrimeUiState())
     val uiState = _uiState.asStateFlow()
     private var lookupJob: Job? = null
+    private var trendJob: Job? = null
 
     fun onPostcodeResolved(location: ResolvedPostcode) {
         // The Activity can reconnect after rotation and deliver the same location again.
         if (uiState.value.location == location) return
+        trendJob?.cancel()
 
         if ("Scotland".equals(location.country, ignoreCase = true)) {
             lookupJob?.cancel()
@@ -38,6 +40,7 @@ class CrimeViewModel @Inject constructor(
 
     fun resetLookup() {
         lookupJob?.cancel()
+        trendJob?.cancel()
         _uiState.value = CrimeUiState()
     }
 
@@ -53,10 +56,41 @@ class CrimeViewModel @Inject constructor(
     }
 
     fun dismissFailure() {
-        _uiState.update { state ->
-            // Allow a fresh search for the same postcode after leaving the error screen.
-            if (state.status is CrimeLookupStatus.Failed) CrimeUiState() else state
+        // Allow a fresh search for the same postcode after leaving the error screen.
+        if (uiState.value.status is CrimeLookupStatus.Failed) resetLookup()
+    }
+
+    fun loadTrend() {
+        val state = uiState.value
+        val location = state.location ?: return
+        val report = (state.status as? CrimeLookupStatus.Loaded)?.report ?: return
+        if (state.trend is CrimeTrendState.Loading) return
+        val previous = (state.trend as? CrimeTrendState.Loaded)?.months.orEmpty()
+        if (previous.isNotEmpty() && previous.all { it.incidentCount != null }) return
+
+        val knownCounts = previous.associate { it.month to it.incidentCount } +
+            (report.month to report.incidents.size)
+        val months = state.availableMonths.take(6).asReversed()
+        _uiState.update { it.copy(trend = CrimeTrendState.Loading) }
+        trendJob = viewModelScope.launch {
+            // Keep requests sequential and reuse totals already available for this postcode.
+            val totals = months.map { month ->
+                ensureActive()
+                CrimeTrendMonth(month, knownCounts[month] ?: loadIncidentCount(location, month))
+            }
+            ensureActive()
+            _uiState.update { it.copy(trend = CrimeTrendState.Loaded(totals)) }
         }
+    }
+
+    private suspend fun loadIncidentCount(location: ResolvedPostcode, month: String): Int? = try {
+        repository.streetCrimes(location, month).incidents.size
+    } catch (_: IOException) {
+        null
+    } catch (_: HttpException) {
+        null
+    } catch (_: SerializationException) {
+        null
     }
 
     fun openCategoryDetails(category: String?) {
@@ -101,7 +135,8 @@ class CrimeViewModel @Inject constructor(
                 CrimeLookupStatus.Failed(isTemporary = false)
             }
             ensureActive()
-            _uiState.value = state.copy(status = status)
+            // The trend can finish while a different month is loading.
+            _uiState.update { it.copy(status = status) }
         }
     }
 }

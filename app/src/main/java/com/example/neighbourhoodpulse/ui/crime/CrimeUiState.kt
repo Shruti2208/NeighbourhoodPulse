@@ -10,7 +10,16 @@ data class CrimeUiState(
     val availableMonths: List<String> = emptyList(),
     val selectedMonth: String? = null,
     val selectedCategory: CrimeCategoryCount? = null,
+    val trend: CrimeTrendState = CrimeTrendState.Idle,
 )
+
+sealed interface CrimeTrendState {
+    data object Idle : CrimeTrendState
+    data object Loading : CrimeTrendState
+    data class Loaded(val months: List<CrimeTrendMonth>) : CrimeTrendState
+}
+
+data class CrimeTrendMonth(val month: String, val incidentCount: Int?)
 
 sealed interface CrimeLookupStatus {
     data object Idle : CrimeLookupStatus

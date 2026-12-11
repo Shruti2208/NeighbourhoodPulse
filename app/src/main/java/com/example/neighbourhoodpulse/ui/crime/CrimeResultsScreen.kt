@@ -69,6 +69,7 @@ internal fun CrimeResultsScreen(
     onSavedPlaceChanged: (Boolean) -> Unit,
     onBack: () -> Unit,
     onMonthSelected: (String) -> Unit,
+    onLoadTrend: () -> Unit,
     onCategorySelected: (String?) -> Unit,
     scrollState: ScrollState,
     modifier: Modifier = Modifier,
@@ -134,8 +135,15 @@ internal fun CrimeResultsScreen(
                         )
                     }
                     when (val status = state.status) {
-                        is CrimeLookupStatus.Loaded -> ReportDetails(status.report, onCategorySelected)
-                        else -> LookupMessage(status)
+                        is CrimeLookupStatus.Loaded -> ReportDetails(status.report, onCategorySelected) {
+                            CrimeTrendChart(state.trend, onLoadTrend)
+                        }
+                        else -> {
+                            LookupMessage(status)
+                            if (state.trend != CrimeTrendState.Idle) {
+                                CrimeTrendChart(state.trend, onLoadTrend, canLoad = false)
+                            }
+                        }
                     }
                     DataNote(
                         title = R.string.crime_details_note,
@@ -241,7 +249,11 @@ private fun ReportingMonthPicker(
 }
 
 @Composable
-private fun ReportDetails(report: StreetCrimeReport, onCategorySelected: (String?) -> Unit) {
+private fun ReportDetails(
+    report: StreetCrimeReport,
+    onCategorySelected: (String?) -> Unit,
+    trendChart: @Composable () -> Unit,
+) {
     val locale = LocalConfiguration.current.locales[0]
     val numberFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) }
     val categories = remember(report) { report.categoryBreakdown() }
@@ -260,6 +272,7 @@ private fun ReportDetails(report: StreetCrimeReport, onCategorySelected: (String
             modifier = Modifier.weight(1f),
         )
     }
+    trendChart()
     if (categories.isEmpty()) {
         Text(stringResource(R.string.crime_no_records))
     } else {

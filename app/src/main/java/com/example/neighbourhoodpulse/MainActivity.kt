@@ -126,6 +126,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onBack = ::backToSearch,
                                 onMonthSelected = crimeViewModel::selectMonth,
+                                onLoadTrend = crimeViewModel::loadTrend,
                                 onCategorySelected = crimeViewModel::openCategoryDetails,
                                 scrollState = resultsScrollState,
                                 modifier = screenModifier,

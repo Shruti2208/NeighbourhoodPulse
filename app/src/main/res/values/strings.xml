@@ -22,6 +22,12 @@
     <string name="saved_places_error">Couldn’t update saved places. Try again.</string>
     <string name="crime_reporting_month">Reporting month</string>
     <string name="crime_incident_total">Recorded incidents</string>
+    <string name="crime_trend_title">Crime trend</string>
+    <string name="crime_trend_show">Show six-month trend</string>
+    <string name="crime_trend_loading">Loading monthly totals…</string>
+    <string name="crime_trend_description">Recorded incidents by reporting month</string>
+    <string name="crime_trend_unavailable">Unavailable</string>
+    <string name="crime_trend_retry">Retry unavailable months</string>
     <string name="crime_no_records">No records returned for this area and month.</string>
     <string name="crime_no_reporting_month">No published reporting month is available.</string>
     <string name="crime_scotland_coverage">For Scotland, the Police API only includes British Transport Police records. Area totals are unavailable here.</string>

@@ -80,6 +80,91 @@ class CrimeViewModelTest {
     }
 
     @Test
+    fun trendShowsTheSixLatestPublishedMonthsInOrderAndReusesTheCurrentReport() = runTest {
+        val months = listOf("2026-10", "2026-09", "2026-08", "2026-07", "2026-06", "2026-05", "2026-04")
+        val repository = TestCrimeRepository(months = months) { location, month ->
+            StreetCrimeReport(location.postcode, month, List(months.indexOf(month)) { StreetCrime("bicycle-theft") })
+        }
+        val viewModel = CrimeViewModel(repository)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+        assertEquals(listOf(LONDON to "2026-10"), repository.crimeLookups)
+
+        viewModel.loadTrend()
+        viewModel.loadTrend()
+        advanceUntilIdle()
+
+        val oldestFirst = months.take(6).reversed()
+        assertEquals(
+            CrimeTrendState.Loaded(oldestFirst.map { CrimeTrendMonth(it, months.indexOf(it)) }),
+            viewModel.uiState.value.trend,
+        )
+        assertEquals(listOf(LONDON to "2026-10") + oldestFirst.dropLast(1).map { LONDON to it }, repository.crimeLookups)
+        assertEquals("2026-10", viewModel.uiState.value.selectedMonth)
+    }
+
+    @Test
+    fun trendKeepsZeroSeparateFromUnavailableAndRetriesOnlyMissingMonths() = runTest {
+        var septemberAttempts = 0
+        val repository = TestCrimeRepository { location, month ->
+            if (month == "2026-09" && ++septemberAttempts == 1) throw IOException("Simulated network failure")
+            StreetCrimeReport(location.postcode, month, emptyList())
+        }
+        val viewModel = CrimeViewModel(repository)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+        viewModel.loadTrend()
+        advanceUntilIdle()
+        assertEquals(
+            CrimeTrendState.Loaded(
+                listOf(CrimeTrendMonth("2026-08", 0), CrimeTrendMonth("2026-09", null), CrimeTrendMonth("2026-10", 0)),
+            ),
+            viewModel.uiState.value.trend,
+        )
+
+        viewModel.loadTrend()
+        advanceUntilIdle()
+
+        assertEquals(CrimeTrendState.Loaded(MONTHS.reversed().map { CrimeTrendMonth(it, 0) }), viewModel.uiState.value.trend)
+        assertEquals(
+            listOf("2026-10", "2026-08", "2026-09", "2026-09"),
+            repository.crimeLookups.map { it.second },
+        )
+    }
+
+    @Test
+    fun trendSurvivesMonthSelectionAndCannotUpdateTheNextPostcode() = runTest {
+        val londonAugust = CompletableDeferred<Unit>()
+        val londonSeptember = CompletableDeferred<Unit>()
+        val repository = TestCrimeRepository { location, month ->
+            if (location == LONDON && month == "2026-08") londonAugust.await()
+            if (location == LONDON && month == "2026-09") londonSeptember.await()
+            StreetCrimeReport(location.postcode, month, emptyList())
+        }
+        val viewModel = CrimeViewModel(repository)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+        viewModel.loadTrend()
+        runCurrent()
+        viewModel.selectMonth("2026-09")
+        londonAugust.complete(Unit)
+        londonSeptember.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(CrimeTrendState.Loaded(MONTHS.reversed().map { CrimeTrendMonth(it, 0) }), viewModel.uiState.value.trend)
+        assertEquals("2026-09", viewModel.uiState.value.selectedMonth)
+
+        viewModel.resetLookup()
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+        viewModel.loadTrend()
+        viewModel.onPostcodeResolved(LEICESTER)
+        advanceUntilIdle()
+
+        assertEquals(LEICESTER, viewModel.uiState.value.location)
+        assertEquals(CrimeTrendState.Idle, viewModel.uiState.value.trend)
+    }
+
+    @Test
     fun retryUsesTheOriginalLocationAndReportingMonth() = runTest {
         var septemberAttempts = 0
         val repository = TestCrimeRepository { location, month ->
