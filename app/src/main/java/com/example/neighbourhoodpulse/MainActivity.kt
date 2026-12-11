@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import com.example.neighbourhoodpulse.ui.crime.CrimeLookupStatus
 import com.example.neighbourhoodpulse.ui.crime.CrimeResultsScreen
 import com.example.neighbourhoodpulse.ui.crime.CrimeUiState
 import com.example.neighbourhoodpulse.ui.crime.CrimeViewModel
+import com.example.neighbourhoodpulse.ui.crimeDetails.CrimeDetailsScreen
 import com.example.neighbourhoodpulse.ui.postcode.PostcodeScreen
 import com.example.neighbourhoodpulse.ui.postcode.PostcodeViewModel
 import com.example.neighbourhoodpulse.ui.theme.ForestGreen
@@ -55,7 +57,16 @@ class MainActivity : ComponentActivity() {
                 val uiState by postcodeViewModel.uiState.collectAsStateWithLifecycle()
                 val crimeState by crimeViewModel.uiState.collectAsStateWithLifecycle()
                 val resultsLocation = uiState.resolvedPostcode.takeIf { uiState.showResults }
-                BackHandler(enabled = resultsLocation != null, onBack = postcodeViewModel::backToSearch)
+                val resultsState = crimeState.takeIf { it.location == resultsLocation }
+                val selectedCategory = resultsState?.selectedCategory
+                val selectedReport = (resultsState?.status as? CrimeLookupStatus.Loaded)?.report
+                BackHandler(enabled = resultsLocation != null) {
+                    if (selectedCategory == null) {
+                        postcodeViewModel.backToSearch()
+                    } else {
+                        crimeViewModel.backToResults()
+                    }
+                }
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
@@ -80,18 +91,29 @@ class MainActivity : ComponentActivity() {
                             modifier = screenModifier,
                         )
                     } else {
-                        CrimeResultsScreen(
-                            location = resultsLocation,
-                            state = if (crimeState.location == resultsLocation) {
-                                crimeState
-                            } else {
-                                CrimeUiState(location = resultsLocation, status = CrimeLookupStatus.Loading)
-                            },
-                            onBack = postcodeViewModel::backToSearch,
-                            onRetry = crimeViewModel::retryLookup,
-                            onMonthSelected = crimeViewModel::selectMonth,
-                            modifier = screenModifier,
-                        )
+                        val resultsScrollState = rememberScrollState()
+                        if (selectedCategory != null && selectedReport != null) {
+                            CrimeDetailsScreen(
+                                category = selectedCategory,
+                                report = selectedReport,
+                                onBack = crimeViewModel::backToResults,
+                                modifier = screenModifier,
+                            )
+                        } else {
+                            CrimeResultsScreen(
+                                location = resultsLocation,
+                                state = resultsState ?: CrimeUiState(
+                                    location = resultsLocation,
+                                    status = CrimeLookupStatus.Loading,
+                                ),
+                                onBack = postcodeViewModel::backToSearch,
+                                onRetry = crimeViewModel::retryLookup,
+                                onMonthSelected = crimeViewModel::selectMonth,
+                                onCategorySelected = crimeViewModel::openCategoryDetails,
+                                scrollState = resultsScrollState,
+                                modifier = screenModifier,
+                            )
+                        }
                     }
                 }
             }

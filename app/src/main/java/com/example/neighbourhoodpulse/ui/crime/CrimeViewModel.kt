@@ -11,6 +11,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
@@ -47,10 +48,23 @@ class CrimeViewModel @Inject constructor(
         if (failure.retryable) startLookup(state)
     }
 
+    fun openCategoryDetails(category: String?) {
+        _uiState.update { state ->
+            val report = (state.status as? CrimeLookupStatus.Loaded)?.report ?: return@update state
+            val selection = report.categoryBreakdown().firstOrNull { it.category == category }
+                ?: return@update state
+            state.copy(selectedCategory = selection)
+        }
+    }
+
+    fun backToResults() {
+        _uiState.update { it.copy(selectedCategory = null) }
+    }
+
     private fun startLookup(request: CrimeUiState) {
         val location = request.location ?: return
         lookupJob?.cancel()
-        val loadingState = request.copy(status = CrimeLookupStatus.Loading)
+        val loadingState = request.copy(status = CrimeLookupStatus.Loading, selectedCategory = null)
         _uiState.value = loadingState
         lookupJob = viewModelScope.launch {
             var state = loadingState

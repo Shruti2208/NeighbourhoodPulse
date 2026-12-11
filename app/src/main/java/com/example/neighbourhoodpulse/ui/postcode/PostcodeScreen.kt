@@ -54,8 +54,7 @@ import com.example.neighbourhoodpulse.ui.theme.NeighbourhoodPulseTheme
 import com.example.neighbourhoodpulse.ui.theme.Sage
 import com.example.neighbourhoodpulse.ui.theme.White
 
-@Composable
-internal fun PostcodeScreen(
+@Composable internal fun PostcodeScreen(
     uiState: PostcodeUiState,
     onPostcodeChanged: (String) -> Unit,
     onSubmit: () -> Boolean,
@@ -106,7 +105,8 @@ internal fun PostcodeScreen(
                                 R.string.official_sources_description,
                             )
                         }
-                        DataNote()
+                        DataNote(R.string.recorded_crime_note,
+                            MaterialTheme.colorScheme.secondaryContainer)
                     }
                 }
             }
@@ -114,8 +114,7 @@ internal fun PostcodeScreen(
     }
 }
 
-@Composable
-private fun PostcodeHero() {
+@Composable private fun PostcodeHero() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -126,13 +125,15 @@ private fun PostcodeHero() {
                 val height = size.height
                 val hill = Path().apply {
                     moveTo(width * 0.48f, height)
-                    cubicTo(width * 0.64f, height * 0.72f, width * 0.78f, height * 0.89f, width, height * 0.49f)
+                    cubicTo(width * 0.64f, height * 0.72f, width * 0.78f, height * 0.89f, width,
+                        height * 0.49f)
                     lineTo(width, height)
                     close()
                 }
                 val foreground = Path().apply {
                     moveTo(width * 0.72f, height)
-                    cubicTo(width * 0.80f, height * 0.71f, width * 0.94f, height * 0.83f, width, height * 0.65f)
+                    cubicTo(width * 0.80f, height * 0.71f, width * 0.94f, height * 0.83f, width,
+                        height * 0.65f)
                     lineTo(width, height)
                     close()
                 }
@@ -151,7 +152,8 @@ private fun PostcodeHero() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(R.drawable.ic_postcode_place), contentDescription = null, tint = White)
+                Icon(painterResource(R.drawable.ic_postcode_place), contentDescription = null,
+                    tint = White)
                 Text(
                     text = stringResource(R.string.app_name),
                     color = White,
@@ -160,7 +162,9 @@ private fun PostcodeHero() {
             }
             Text(
                 text = stringResource(R.string.postcode_screen_heading),
-                modifier = Modifier.padding(top = 28.dp).semantics { heading() },
+                modifier = Modifier
+                    .padding(top = 28.dp)
+                    .semantics { heading() },
                 color = White,
                 style = MaterialTheme.typography.headlineMedium,
             )
@@ -174,8 +178,7 @@ private fun PostcodeHero() {
     }
 }
 
-@Composable
-private fun PostcodeForm(
+@Composable private fun PostcodeForm(
     uiState: PostcodeUiState,
     onPostcodeChanged: (String) -> Unit,
     onSubmit: () -> Boolean,
@@ -183,11 +186,8 @@ private fun PostcodeForm(
 ) {
     val focusManager = LocalFocusManager.current
     val postcodeLabel = stringResource(R.string.postcode_label)
-    val failure = uiState.lookupFailure
-    // A response for an earlier search should never mark a newer draft as invalid.
-    val isPostcodeError = failure != null &&
-        failure.error == PostcodeLookupError.NOT_FOUND &&
-        failure.postcode == uiState.postcodeInput.trim()
+    val failure = uiState.lookupFailure // A response for an earlier search should never mark a newer draft as invalid.
+    val isPostcodeError = failure != null && failure.error == PostcodeLookupError.NOT_FOUND && failure.postcode == uiState.postcodeInput.trim()
 
     fun submitPostcode() {
         if (onSubmit()) {
@@ -217,7 +217,10 @@ private fun PostcodeForm(
                         .fillMaxWidth()
                         .semantics { contentDescription = postcodeLabel },
                     placeholder = { Text(stringResource(R.string.postcode_example)) },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_postcode_search), contentDescription = null) },
+                    leadingIcon = {
+                        Icon(painterResource(R.drawable.ic_postcode_search),
+                            contentDescription = null)
+                    },
                     isError = isPostcodeError,
                     supportingText = if (isPostcodeError) {
                         { PostcodeErrorMessage(failure) }
@@ -232,14 +235,18 @@ private fun PostcodeForm(
             Button(
                 onClick = ::submitPostcode,
                 enabled = !uiState.isLoading,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
                 shape = MaterialTheme.shapes.medium,
             ) {
                 Text(stringResource(R.string.explore_area))
                 Icon(
                     painterResource(R.drawable.ic_postcode_arrow),
                     contentDescription = null,
-                    modifier = Modifier.padding(start = 8.dp).size(20.dp),
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .size(20.dp),
                 )
             }
             if (uiState.isLoading) {
@@ -285,8 +292,7 @@ private fun PostcodeForm(
     }
 }
 
-@Composable
-private fun PostcodeErrorMessage(failure: PostcodeLookupFailure) {
+@Composable private fun PostcodeErrorMessage(failure: PostcodeLookupFailure) {
     val message = when (failure.error) {
         PostcodeLookupError.NOT_FOUND -> R.string.postcode_not_found
         PostcodeLookupError.COORDINATES_UNAVAILABLE -> R.string.postcode_coordinates_unavailable
@@ -301,8 +307,7 @@ private fun PostcodeErrorMessage(failure: PostcodeLookupFailure) {
     )
 }
 
-@Composable
-private fun FeatureRow(
+@Composable private fun FeatureRow(
     @DrawableRes icon: Int,
     @StringRes title: Int,
     @StringRes description: Int,
@@ -335,9 +340,7 @@ private fun FeatureRow(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun PostcodeScreenPreview() {
+@Preview(showBackground = true) @Composable private fun PostcodeScreenPreview() {
     NeighbourhoodPulseTheme {
         PostcodeScreen(
             uiState = PostcodeUiState(),

@@ -1,10 +1,10 @@
 package com.example.neighbourhoodpulse.ui.crime
 
-import android.icu.text.DateFormat
-import android.icu.text.SimpleDateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
@@ -58,7 +59,6 @@ import com.example.neighbourhoodpulse.ui.components.postcodeAreaLabel
 import com.example.neighbourhoodpulse.ui.theme.ForestGreen
 import com.example.neighbourhoodpulse.ui.theme.White
 import java.text.NumberFormat
-import java.util.Locale
 
 @Composable
 internal fun CrimeResultsScreen(
@@ -67,6 +67,8 @@ internal fun CrimeResultsScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onMonthSelected: (String) -> Unit,
+    onCategorySelected: (String?) -> Unit,
+    scrollState: ScrollState,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize().background(ForestGreen)) {
@@ -99,7 +101,7 @@ internal fun CrimeResultsScreen(
                     modifier = Modifier
                         .widthIn(max = 560.dp)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState)
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
@@ -112,10 +114,13 @@ internal fun CrimeResultsScreen(
                         )
                     }
                     when (val status = state.status) {
-                        is CrimeLookupStatus.Loaded -> ReportDetails(status.report)
+                        is CrimeLookupStatus.Loaded -> ReportDetails(status.report, onCategorySelected)
                         else -> LookupMessage(status, onRetry)
                     }
-                    DataNote()
+                    DataNote(
+                        title = R.string.crime_details_note,
+                        backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                    )
                 }
             }
         }
@@ -161,9 +166,7 @@ private fun ReportingMonthPicker(
     var expanded by remember { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
     val monthLabels = remember(availableMonths, locale) {
-        val parser = SimpleDateFormat("yyyy-MM", Locale.ROOT)
-        val formatter = DateFormat.getPatternInstance("yMMMM", locale)
-        availableMonths.associateWith { month -> formatter.format(parser.parse(month)) }
+        reportingMonthLabels(availableMonths, locale)
     }
 
     ExposedDropdownMenuBox(
@@ -218,7 +221,7 @@ private fun ReportingMonthPicker(
 }
 
 @Composable
-private fun ReportDetails(report: StreetCrimeReport) {
+private fun ReportDetails(report: StreetCrimeReport, onCategorySelected: (String?) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val numberFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) }
     val categories = remember(report) { report.categoryBreakdown() }
@@ -253,20 +256,32 @@ private fun ReportDetails(report: StreetCrimeReport) {
                 style = MaterialTheme.typography.titleLarge,
             )
             categories.forEach { category ->
-                val label = when (val name = category.category) {
-                    null -> stringResource(R.string.crime_unknown_category)
-                    "anti-social-behaviour" -> stringResource(R.string.crime_antisocial_behaviour)
-                    "violent-crime" -> stringResource(R.string.crime_violence_and_sexual_offences)
-                    else -> name.replace('-', ' ').replaceFirstChar { it.titlecase(locale) }
-                }
+                val label = crimeCategoryLabel(category.category, locale)
                 Column(
-                    modifier = Modifier.semantics(mergeDescendants = true) {},
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = stringResource(R.string.view_crime_details),
+                            onClick = { onCategorySelected(category.category) },
+                        )
+                        .padding(vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(label, modifier = Modifier.weight(2f), style = MaterialTheme.typography.titleSmall)
                         Text(numberFormat.format(category.count), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
                         Text(percentFormat.format(category.share), style = MaterialTheme.typography.bodyMedium)
+                        Icon(
+                            painterResource(R.drawable.ic_postcode_arrow),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
                     }
                     Box(
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)

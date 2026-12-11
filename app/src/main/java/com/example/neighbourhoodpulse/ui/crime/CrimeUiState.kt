@@ -1,5 +1,6 @@
 package com.example.neighbourhoodpulse.ui.crime
 
+import com.example.neighbourhoodpulse.domain.crime.CrimeCategoryCount
 import com.example.neighbourhoodpulse.domain.crime.StreetCrimeReport
 import com.example.neighbourhoodpulse.domain.postcode.ResolvedPostcode
 
@@ -8,6 +9,7 @@ data class CrimeUiState(
     val status: CrimeLookupStatus = CrimeLookupStatus.Idle,
     val availableMonths: List<String> = emptyList(),
     val selectedMonth: String? = null,
+    val selectedCategory: CrimeCategoryCount? = null,
 )
 
 sealed interface CrimeLookupStatus {

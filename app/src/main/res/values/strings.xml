@@ -33,7 +33,15 @@
     <string name="monthly_data_description">Crime data is published by reporting month.</string>
     <string name="official_sources">Official sources</string>
     <string name="official_sources_description">Public police data with clear limitations.</string>
-    <string name="recorded_crime_note">Recorded crime figures can’t tell you how safe an area is.</string>
+    <string name="crime_details_note">Recorded crime figures can’t tell you how safe an area is.</string>
     <string name="crime_data_source">Source: data.police.uk</string>
     <string name="postcode_data_source">Postcode data: Postcodes.io</string>
+    <string name="crime_details">Crime details</string>
+    <string name="view_crime_details">View category details</string>
+    <string name="back_to_crime_results">Back to crime results</string>
+    <string name="crime_share_of_incidents">Of all recorded incidents</string>
+    <string name="crime_details_area_and_month">In this area and month</string>
+    <string name="crime_details_radius">Approximate radius: %1$s</string>
+    <string name="recorded_crime_note">Illustrative recorded data. Monthly recorded crime, not a safety rating.</string>
+
 </resources>

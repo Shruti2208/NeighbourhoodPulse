@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,12 +94,14 @@ class CrimeViewModelTest {
         val viewModel = CrimeViewModel(repository)
         viewModel.onPostcodeResolved(LONDON)
         advanceUntilIdle()
+        viewModel.openCategoryDetails("bicycle-theft")
 
         viewModel.selectMonth("2099-01")
         viewModel.selectMonth("2026-10")
         viewModel.selectMonth("2026-09")
         assertEquals(MONTHS, viewModel.uiState.value.availableMonths)
         assertEquals("2026-09", viewModel.uiState.value.selectedMonth)
+        assertNull(viewModel.uiState.value.selectedCategory)
         assertEquals(CrimeLookupStatus.Loading, viewModel.uiState.value.status)
         advanceUntilIdle()
 
@@ -109,6 +112,32 @@ class CrimeViewModelTest {
         assertEquals(listOf("burglary", "shoplifting"), report.categoryBreakdown().map { it.category })
         assertEquals(1, repository.monthLookups)
         assertEquals(listOf(LONDON to "2026-10", LONDON to "2026-09"), repository.crimeLookups)
+    }
+
+    @Test
+    fun opensCategoryDetailsAndReturnsToTheSameReportWithoutFetchingAgain() = runTest {
+        val repository = TestCrimeRepository { location, month ->
+            StreetCrimeReport(
+                location.postcode,
+                month,
+                listOf(StreetCrime("burglary"), StreetCrime("burglary"), StreetCrime(null)),
+            )
+        }
+        val viewModel = CrimeViewModel(repository)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+        val results = viewModel.uiState.value
+
+        viewModel.openCategoryDetails("shoplifting")
+        assertNull(viewModel.uiState.value.selectedCategory)
+        viewModel.openCategoryDetails("burglary")
+        assertEquals(2, viewModel.uiState.value.selectedCategory?.count)
+        viewModel.backToResults()
+        assertEquals(results, viewModel.uiState.value)
+
+        viewModel.openCategoryDetails(null)
+        assertEquals(1, viewModel.uiState.value.selectedCategory?.count)
+        assertEquals(1, repository.crimeLookups.size)
     }
 
     @Test
