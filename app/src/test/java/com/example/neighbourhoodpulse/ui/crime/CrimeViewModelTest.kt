@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.SerializationException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -70,7 +71,7 @@ class CrimeViewModelTest {
         viewModel.selectMonth("2026-09")
         advanceUntilIdle()
 
-        assertEquals(CrimeLookupStatus.Failed(retryable = true), viewModel.uiState.value.status)
+        assertEquals(CrimeLookupStatus.Failed(isTemporary = true), viewModel.uiState.value.status)
         assertEquals("2026-09", viewModel.uiState.value.selectedMonth)
         viewModel.retryLookup()
         advanceUntilIdle()
@@ -79,6 +80,49 @@ class CrimeViewModelTest {
         assertEquals(CrimeLookupStatus.Loaded(report), viewModel.uiState.value.status)
         assertEquals(1, repository.monthLookups)
         assertEquals(listOf(LONDON to "2026-10", LONDON to "2026-09", LONDON to "2026-09"), repository.crimeLookups)
+    }
+
+    @Test
+    fun tryAgainCanRepeatAnUnexpectedResponseAndIgnoresTapsWhileLoading() = runTest {
+        var attempts = 0
+        val repository = TestCrimeRepository { location, month ->
+            if (++attempts == 1) throw SerializationException("Simulated unreadable response")
+            StreetCrimeReport(location.postcode, month, emptyList())
+        }
+        val viewModel = CrimeViewModel(repository)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+
+        assertEquals(CrimeLookupStatus.Failed(isTemporary = false), viewModel.uiState.value.status)
+        viewModel.retryLookup()
+        assertEquals(CrimeLookupStatus.Loading, viewModel.uiState.value.status)
+        viewModel.retryLookup()
+        advanceUntilIdle()
+
+        val report = StreetCrimeReport(LONDON.postcode, "2026-10", emptyList())
+        assertEquals(CrimeLookupStatus.Loaded(report), viewModel.uiState.value.status)
+        assertEquals(listOf(LONDON to "2026-10", LONDON to "2026-10"), repository.crimeLookups)
+    }
+
+    @Test
+    fun leavingTheErrorAllowsAFreshSearchForTheSamePostcode() = runTest {
+        var attempts = 0
+        val repository = TestCrimeRepository { location, month ->
+            if (++attempts == 1) throw IOException("Simulated network failure")
+            StreetCrimeReport(location.postcode, month, emptyList())
+        }
+        val viewModel = CrimeViewModel(repository)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+
+        viewModel.dismissFailure()
+        assertEquals(CrimeUiState(), viewModel.uiState.value)
+        viewModel.onPostcodeResolved(LONDON)
+        advanceUntilIdle()
+
+        val report = StreetCrimeReport(LONDON.postcode, "2026-10", emptyList())
+        assertEquals(CrimeLookupStatus.Loaded(report), viewModel.uiState.value.status)
+        assertEquals(2, repository.monthLookups)
     }
 
     @Test

@@ -18,5 +18,5 @@ sealed interface CrimeLookupStatus {
     data object UnsupportedLocation : CrimeLookupStatus
     data object NoReportingMonth : CrimeLookupStatus
     data class Loaded(val report: StreetCrimeReport) : CrimeLookupStatus
-    data class Failed(val retryable: Boolean) : CrimeLookupStatus
+    data class Failed(val isTemporary: Boolean) : CrimeLookupStatus
 }

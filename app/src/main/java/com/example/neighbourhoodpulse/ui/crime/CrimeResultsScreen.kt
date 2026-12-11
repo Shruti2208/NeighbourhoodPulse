@@ -28,7 +28,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,7 +64,6 @@ internal fun CrimeResultsScreen(
     location: ResolvedPostcode,
     state: CrimeUiState,
     onBack: () -> Unit,
-    onRetry: () -> Unit,
     onMonthSelected: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
     scrollState: ScrollState,
@@ -115,7 +113,7 @@ internal fun CrimeResultsScreen(
                     }
                     when (val status = state.status) {
                         is CrimeLookupStatus.Loaded -> ReportDetails(status.report, onCategorySelected)
-                        else -> LookupMessage(status, onRetry)
+                        else -> LookupMessage(status)
                     }
                     DataNote(
                         title = R.string.crime_details_note,
@@ -322,7 +320,7 @@ private fun ResultMetric(
 }
 
 @Composable
-private fun LookupMessage(status: CrimeLookupStatus, onRetry: () -> Unit) {
+private fun LookupMessage(status: CrimeLookupStatus) {
     Column(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -337,17 +335,7 @@ private fun LookupMessage(status: CrimeLookupStatus, onRetry: () -> Unit) {
             }
             CrimeLookupStatus.NoReportingMonth -> Text(stringResource(R.string.crime_no_reporting_month))
             CrimeLookupStatus.UnsupportedLocation -> Text(stringResource(R.string.crime_scotland_coverage))
-            is CrimeLookupStatus.Failed -> {
-                Text(
-                    stringResource(
-                        if (status.retryable) R.string.crime_retryable_error else R.string.crime_response_error,
-                    ),
-                )
-                if (status.retryable) {
-                    OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry_lookup)) }
-                }
-            }
-            is CrimeLookupStatus.Loaded -> Unit
+            is CrimeLookupStatus.Failed, is CrimeLookupStatus.Loaded -> Unit
         }
     }
 }

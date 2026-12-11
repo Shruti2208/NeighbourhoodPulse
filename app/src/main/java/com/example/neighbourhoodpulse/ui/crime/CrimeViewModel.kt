@@ -44,8 +44,14 @@ class CrimeViewModel @Inject constructor(
 
     fun retryLookup() {
         val state = uiState.value
-        val failure = state.status as? CrimeLookupStatus.Failed ?: return
-        if (failure.retryable) startLookup(state)
+        if (state.status is CrimeLookupStatus.Failed) startLookup(state)
+    }
+
+    fun dismissFailure() {
+        _uiState.update { state ->
+            // Allow a fresh search for the same postcode after leaving the error screen.
+            if (state.status is CrimeLookupStatus.Failed) CrimeUiState() else state
+        }
     }
 
     fun openCategoryDetails(category: String?) {
@@ -83,11 +89,11 @@ class CrimeViewModel @Inject constructor(
                     CrimeLookupStatus.Loaded(repository.streetCrimes(location, reportingMonth))
                 }
             } catch (_: IOException) {
-                CrimeLookupStatus.Failed(retryable = true)
+                CrimeLookupStatus.Failed(isTemporary = true)
             } catch (error: HttpException) {
-                CrimeLookupStatus.Failed(retryable = error.code() == 429 || error.code() in 500..599)
+                CrimeLookupStatus.Failed(isTemporary = error.code() == 429 || error.code() in 500..599)
             } catch (_: SerializationException) {
-                CrimeLookupStatus.Failed(retryable = false)
+                CrimeLookupStatus.Failed(isTemporary = false)
             }
             ensureActive()
             _uiState.value = state.copy(status = status)

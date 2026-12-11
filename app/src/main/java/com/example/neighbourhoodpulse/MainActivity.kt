@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.example.neighbourhoodpulse.ui.crime.CrimeErrorScreen
 import com.example.neighbourhoodpulse.ui.crime.CrimeLookupStatus
 import com.example.neighbourhoodpulse.ui.crime.CrimeResultsScreen
 import com.example.neighbourhoodpulse.ui.crime.CrimeUiState
@@ -35,7 +36,8 @@ import com.example.neighbourhoodpulse.ui.theme.ForestGreen
 import com.example.neighbourhoodpulse.ui.theme.NeighbourhoodPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -48,8 +50,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         lifecycleScope.launch {
             postcodeViewModel.uiState
-                .mapNotNull { it.resolvedPostcode }
+                .map { state -> state.resolvedPostcode.takeIf { state.showResults } }
                 .distinctUntilChanged()
+                .filterNotNull()
                 .collect { crimeViewModel.onPostcodeResolved(it) }
         }
         setContent {
@@ -58,11 +61,12 @@ class MainActivity : ComponentActivity() {
                 val crimeState by crimeViewModel.uiState.collectAsStateWithLifecycle()
                 val resultsLocation = uiState.resolvedPostcode.takeIf { uiState.showResults }
                 val resultsState = crimeState.takeIf { it.location == resultsLocation }
+                val failure = resultsState?.status as? CrimeLookupStatus.Failed
                 val selectedCategory = resultsState?.selectedCategory
                 val selectedReport = (resultsState?.status as? CrimeLookupStatus.Loaded)?.report
                 BackHandler(enabled = resultsLocation != null) {
                     if (selectedCategory == null) {
-                        postcodeViewModel.backToSearch()
+                        backToSearch()
                     } else {
                         crimeViewModel.backToResults()
                     }
@@ -92,22 +96,26 @@ class MainActivity : ComponentActivity() {
                         )
                     } else {
                         val resultsScrollState = rememberScrollState()
-                        if (selectedCategory != null && selectedReport != null) {
-                            CrimeDetailsScreen(
+                        when {
+                            failure != null -> CrimeErrorScreen(
+                                isTemporary = failure.isTemporary,
+                                onTryAgain = crimeViewModel::retryLookup,
+                                onBackToSearch = ::backToSearch,
+                                modifier = screenModifier,
+                            )
+                            selectedCategory != null && selectedReport != null -> CrimeDetailsScreen(
                                 category = selectedCategory,
                                 report = selectedReport,
                                 onBack = crimeViewModel::backToResults,
                                 modifier = screenModifier,
                             )
-                        } else {
-                            CrimeResultsScreen(
+                            else -> CrimeResultsScreen(
                                 location = resultsLocation,
                                 state = resultsState ?: CrimeUiState(
                                     location = resultsLocation,
                                     status = CrimeLookupStatus.Loading,
                                 ),
-                                onBack = postcodeViewModel::backToSearch,
-                                onRetry = crimeViewModel::retryLookup,
+                                onBack = ::backToSearch,
                                 onMonthSelected = crimeViewModel::selectMonth,
                                 onCategorySelected = crimeViewModel::openCategoryDetails,
                                 scrollState = resultsScrollState,
@@ -118,5 +126,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun backToSearch() {
+        postcodeViewModel.backToSearch()
+        crimeViewModel.dismissFailure()
     }
 }

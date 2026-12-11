@@ -26,8 +26,11 @@
     <string name="crime_unknown_category">Unknown category</string>
     <string name="crime_antisocial_behaviour">Anti-social behaviour</string>
     <string name="crime_violence_and_sexual_offences">Violence and sexual offences</string>
-    <string name="crime_retryable_error">Couldn’t load crime data. Check your connection or try again shortly.</string>
+    <string name="crime_error_title">Unable to load crime data</string>
+    <string name="crime_service_unavailable">We couldn’t connect to the crime data service. Check your internet connection or try again shortly.</string>
     <string name="crime_response_error">The Police API returned an unexpected response.</string>
+    <string name="crime_service_retry_note">If the problem continues, the service may be temporarily unavailable.</string>
+    <string name="try_again">Try again</string>
     <string name="recorded_crime_description">Explore the types of incidents recorded.</string>
     <string name="monthly_data">Monthly data</string>
     <string name="monthly_data_description">Crime data is published by reporting month.</string>
