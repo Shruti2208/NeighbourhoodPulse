@@ -9,6 +9,7 @@ data class PostcodeUiState(
     val isLoading: Boolean = false,
     val lookupFailure: PostcodeLookupFailure? = null,
     val resolvedPostcode: ResolvedPostcode? = null,
+    val showResults: Boolean = false,
 )
 
 data class PostcodeLookupFailure(val postcode: String, val error: PostcodeLookupError)

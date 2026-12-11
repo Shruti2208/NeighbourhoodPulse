@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -21,22 +22,40 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.example.neighbourhoodpulse.ui.crime.CrimeLookupStatus
+import com.example.neighbourhoodpulse.ui.crime.CrimeResultsScreen
+import com.example.neighbourhoodpulse.ui.crime.CrimeUiState
+import com.example.neighbourhoodpulse.ui.crime.CrimeViewModel
 import com.example.neighbourhoodpulse.ui.postcode.PostcodeScreen
 import com.example.neighbourhoodpulse.ui.postcode.PostcodeViewModel
 import com.example.neighbourhoodpulse.ui.theme.ForestGreen
 import com.example.neighbourhoodpulse.ui.theme.NeighbourhoodPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val postcodeViewModel: PostcodeViewModel by viewModels()
+    private val crimeViewModel: CrimeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        lifecycleScope.launch {
+            postcodeViewModel.uiState
+                .mapNotNull { it.resolvedPostcode }
+                .distinctUntilChanged()
+                .collect { crimeViewModel.onPostcodeResolved(it) }
+        }
         setContent {
             NeighbourhoodPulseTheme {
                 val uiState by postcodeViewModel.uiState.collectAsStateWithLifecycle()
+                val crimeState by crimeViewModel.uiState.collectAsStateWithLifecycle()
+                val resultsLocation = uiState.resolvedPostcode.takeIf { uiState.showResults }
+                BackHandler(enabled = resultsLocation != null, onBack = postcodeViewModel::backToSearch)
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
@@ -48,16 +67,32 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                 ) { innerPadding ->
-                    PostcodeScreen(
-                        uiState = uiState,
-                        onPostcodeChanged = postcodeViewModel::onPostcodeChanged,
-                        onSubmit = postcodeViewModel::submitPostcode,
-                        onRetry = postcodeViewModel::retryLookup,
-                        modifier = Modifier
-                            .padding(innerPadding)
-                            .consumeWindowInsets(innerPadding)
-                            .imePadding(),
-                    )
+                    val screenModifier = Modifier
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
+                        .imePadding()
+                    if (resultsLocation == null) {
+                        PostcodeScreen(
+                            uiState = uiState,
+                            onPostcodeChanged = postcodeViewModel::onPostcodeChanged,
+                            onSubmit = postcodeViewModel::submitPostcode,
+                            onRetry = postcodeViewModel::retryLookup,
+                            modifier = screenModifier,
+                        )
+                    } else {
+                        CrimeResultsScreen(
+                            location = resultsLocation,
+                            state = if (crimeState.location == resultsLocation) {
+                                crimeState
+                            } else {
+                                CrimeUiState(location = resultsLocation, status = CrimeLookupStatus.Loading)
+                            },
+                            onBack = postcodeViewModel::backToSearch,
+                            onRetry = crimeViewModel::retryLookup,
+                            onMonthSelected = crimeViewModel::selectMonth,
+                            modifier = screenModifier,
+                        )
+                    }
                 }
             }
         }

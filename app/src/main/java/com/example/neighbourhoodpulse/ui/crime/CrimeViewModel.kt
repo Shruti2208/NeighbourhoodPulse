@@ -1,0 +1,82 @@
+package com.example.neighbourhoodpulse.ui.crime
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.neighbourhoodpulse.domain.crime.CrimeRepository
+import com.example.neighbourhoodpulse.domain.postcode.ResolvedPostcode
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.SerializationException
+import retrofit2.HttpException
+
+@HiltViewModel
+class CrimeViewModel @Inject constructor(
+    private val repository: CrimeRepository,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(CrimeUiState())
+    val uiState = _uiState.asStateFlow()
+    private var lookupJob: Job? = null
+
+    fun onPostcodeResolved(location: ResolvedPostcode) {
+        // The Activity can reconnect after rotation and deliver the same location again.
+        if (uiState.value.location == location) return
+
+        if ("Scotland".equals(location.country, ignoreCase = true)) {
+            lookupJob?.cancel()
+            _uiState.value = CrimeUiState(location, CrimeLookupStatus.UnsupportedLocation)
+            return
+        }
+        startLookup(CrimeUiState(location))
+    }
+
+    fun selectMonth(month: String) {
+        val state = uiState.value
+        if (month == state.selectedMonth || month !in state.availableMonths) return
+        startLookup(state.copy(selectedMonth = month))
+    }
+
+    fun retryLookup() {
+        val state = uiState.value
+        val failure = state.status as? CrimeLookupStatus.Failed ?: return
+        if (failure.retryable) startLookup(state)
+    }
+
+    private fun startLookup(request: CrimeUiState) {
+        val location = request.location ?: return
+        lookupJob?.cancel()
+        val loadingState = request.copy(status = CrimeLookupStatus.Loading)
+        _uiState.value = loadingState
+        lookupJob = viewModelScope.launch {
+            var state = loadingState
+            val status = try {
+                // Switching months and retrying use the choices already loaded for this search.
+                if (state.availableMonths.isEmpty()) {
+                    val months = repository.availableMonths()
+                    ensureActive()
+                    state = state.copy(availableMonths = months, selectedMonth = months.firstOrNull())
+                    _uiState.value = state
+                }
+                val reportingMonth = state.selectedMonth
+                if (reportingMonth == null) {
+                    CrimeLookupStatus.NoReportingMonth
+                } else {
+                    CrimeLookupStatus.Loaded(repository.streetCrimes(location, reportingMonth))
+                }
+            } catch (_: IOException) {
+                CrimeLookupStatus.Failed(retryable = true)
+            } catch (error: HttpException) {
+                CrimeLookupStatus.Failed(retryable = error.code() == 429 || error.code() in 500..599)
+            } catch (_: SerializationException) {
+                CrimeLookupStatus.Failed(retryable = false)
+            }
+            ensureActive()
+            _uiState.value = state.copy(status = status)
+        }
+    }
+}

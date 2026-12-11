@@ -77,6 +77,7 @@ class PostcodeViewModelTest {
                 postcodeInput = "EH1 1YZ",
                 submittedPostcode = "SW1A 1AA",
                 resolvedPostcode = ResolvedPostcode("SW1A 1AA", 0.0, 0.0),
+                showResults = true,
             ),
             viewModel.uiState.value,
         )
@@ -111,6 +112,7 @@ class PostcodeViewModelTest {
                 postcodeInput = "SW1A 1AA",
                 submittedPostcode = "EH1 1YZ",
                 resolvedPostcode = ResolvedPostcode("EH1 1YZ", 0.0, 0.0),
+                showResults = true,
             ),
             viewModel.uiState.value,
         )
@@ -131,8 +133,27 @@ class PostcodeViewModelTest {
         assertFalse(viewModel.uiState.value.isLoading)
         assertEquals(PostcodeLookupError.NOT_FOUND, viewModel.uiState.value.lookupFailure?.error)
         assertFalse(viewModel.retryLookup())
+        assertFalse(viewModel.uiState.value.showResults)
 
         viewModel.onPostcodeChanged("SW1A 1AA")
         assertNull(viewModel.uiState.value.lookupFailure)
+    }
+
+    @Test
+    fun backToSearchKeepsTheDraftAndTheNextSuccessfulSearchOpensResults() = runTest {
+        val viewModel = PostcodeViewModel(SavedStateHandle(), FakePostcodeRepository())
+        viewModel.onPostcodeChanged("SW1A 1AA")
+        assertTrue(viewModel.submitPostcode())
+        assertFalse(viewModel.uiState.value.showResults)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.showResults)
+
+        viewModel.backToSearch()
+        assertFalse(viewModel.uiState.value.showResults)
+        assertEquals("SW1A 1AA", viewModel.uiState.value.postcodeInput)
+
+        assertTrue(viewModel.submitPostcode())
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.showResults)
     }
 }

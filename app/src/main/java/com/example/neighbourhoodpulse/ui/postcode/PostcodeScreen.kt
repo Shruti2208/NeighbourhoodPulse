@@ -46,6 +46,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.neighbourhoodpulse.R
 import com.example.neighbourhoodpulse.domain.postcode.PostcodeLookupError
+import com.example.neighbourhoodpulse.ui.components.DataNote
+import com.example.neighbourhoodpulse.ui.components.postcodeAreaLabel
 import com.example.neighbourhoodpulse.ui.theme.ForestGreen
 import com.example.neighbourhoodpulse.ui.theme.Mint
 import com.example.neighbourhoodpulse.ui.theme.NeighbourhoodPulseTheme
@@ -274,11 +276,7 @@ private fun PostcodeForm(
                 )
             }
             uiState.resolvedPostcode?.let { location ->
-                val area = listOfNotNull(location.adminDistrict, location.region)
-                    .filter { it.isNotBlank() }
-                    .distinct()
-                    .joinToString(", ")
-                    .ifBlank { location.country.orEmpty() }
+                val area = location.postcodeAreaLabel()
                 if (area.isNotBlank()) {
                     Text(area, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -333,32 +331,6 @@ private fun FeatureRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-        }
-    }
-}
-
-@Composable
-private fun DataNote() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_postcode_info),
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-            )
-            Column {
-                Text(stringResource(R.string.recorded_crime_note), style = MaterialTheme.typography.labelLarge)
-                Text(stringResource(R.string.crime_data_source), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.postcode_data_source), style = MaterialTheme.typography.bodySmall)
-            }
         }
     }
 }

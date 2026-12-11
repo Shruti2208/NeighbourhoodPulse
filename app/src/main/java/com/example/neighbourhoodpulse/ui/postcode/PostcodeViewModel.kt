@@ -52,6 +52,10 @@ class PostcodeViewModel @Inject constructor(
         return startLookup(failure.postcode)
     }
 
+    fun backToSearch() {
+        _uiState.update { it.copy(showResults = false) }
+    }
+
     private fun startLookup(postcode: String): Boolean {
         if (uiState.value.isLoading) return false
 
@@ -68,6 +72,7 @@ class PostcodeViewModel @Inject constructor(
                             submittedPostcode = location.postcode,
                             resolvedPostcode = location,
                             isLoading = false,
+                            showResults = true,
                         )
                     }
                 }
