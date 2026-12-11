@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -220,6 +221,18 @@ import com.example.neighbourhoodpulse.ui.theme.White
                     leadingIcon = {
                         Icon(painterResource(R.drawable.ic_postcode_search),
                             contentDescription = null)
+                    },
+                    trailingIcon = if (uiState.postcodeInput.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { onPostcodeChanged("") }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_postcode_clear),
+                                    contentDescription = stringResource(R.string.clear_postcode),
+                                )
+                            }
+                        }
+                    } else {
+                        null
                     },
                     isError = isPostcodeError,
                     supportingText = if (isPostcodeError) {

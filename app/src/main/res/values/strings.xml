@@ -4,6 +4,7 @@
     <string name="postcode_screen_description">Explore recorded crime around a UK postcode.</string>
     <string name="postcode_label">Enter a UK postcode</string>
     <string name="postcode_example">e.g. SW1A 1AA</string>
+    <string name="clear_postcode">Clear postcode</string>
     <string name="explore_area">Explore area</string>
     <string name="postcode_loading">Looking up postcode…</string>
     <string name="postcode_lookup_error">Couldn’t look up %1$s. Check your connection or try again shortly.</string>
