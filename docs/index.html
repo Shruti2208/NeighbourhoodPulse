@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An Android app for exploring recorded crime around a UK postcode, one reporting month at a time.">
+  <meta name="theme-color" content="#163d35">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Neighbourhood Pulse">
+  <meta property="og:description" content="Explore monthly crime reports, compare six months of data and save UK postcodes to revisit.">
+  <meta property="og:url" content="https://shruti2208.github.io/NeighbourhoodPulse/">
+  <meta property="og:image" content="https://shruti2208.github.io/NeighbourhoodPulse/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Neighbourhood Pulse, with screenshots of its monthly crime report and six-month trend.">
+  <link rel="canonical" href="https://shruti2208.github.io/NeighbourhoodPulse/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Neighbourhood Pulse — Recorded crime by postcode</title>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="./"><img src="favicon.svg" width="32" height="32" alt="">Neighbourhood Pulse</a>
+    <nav aria-label="Main navigation">
+      <a href="#screenshots">Screenshots</a>
+      <a href="https://github.com/Shruti2208/NeighbourhoodPulse">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="page-title">
+      <div class="intro">
+        <p class="label">Android app</p>
+        <h1 id="page-title">Know your neighbourhood.</h1>
+        <p class="summary">Explore recorded crime around a UK postcode. See what was recorded nearby, how the totals changed over time, and which categories made up each month.</p>
+        <a class="button" href="#screenshots">See the app</a>
+      </div>
+      <div class="hero-image">
+        <a class="phone" href="screenshots/postcode-search.png">
+          <img src="screenshots/postcode-search.png" width="1080" height="2400" alt="Postcode search in Neighbourhood Pulse, with an Explore area button">
+        </a>
+      </div>
+    </section>
+
+    <section class="gallery wrap" id="screenshots" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">From postcode to report</h2>
+      <div class="screens">
+        <figure>
+          <a class="phone" href="screenshots/monthly-results.png">
+            <img src="screenshots/monthly-results.png" width="1080" height="2400" loading="lazy" alt="Monthly report with the reporting month, incident total, search radius and category breakdown">
+          </a>
+          <figcaption><h3>Monthly results</h3><p>Start with the latest published report or select an earlier month. Save a postcode to reopen its latest report from the home screen.</p></figcaption>
+        </figure>
+        <figure>
+          <a class="phone" href="screenshots/six-month-trend.png">
+            <img src="screenshots/six-month-trend.png" width="1080" height="2400" loading="lazy" alt="Six-month trend chart showing total recorded incidents from May to October 2026">
+          </a>
+          <figcaption><h3>Six-month trend</h3><p>Compare monthly incident totals for the same postcode across the six most recently published months.</p></figcaption>
+        </figure>
+        <figure>
+          <a class="phone" href="screenshots/category-details.png">
+            <img src="screenshots/category-details.png" width="1080" height="2400" loading="lazy" alt="Category details showing the incident count and percentage for a selected month and area">
+          </a>
+          <figcaption><h3>Category details</h3><p>Tap a category to see its incident count and share of the total for the selected area and month.</p></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="data wrap" aria-labelledby="data-title">
+      <div><h2 id="data-title">About the data</h2>
+        <p>Reports use published police records within approximately one mile of the postcode. Area safety also depends on factors outside these records. For Scottish postcodes, the app displays a coverage message because the available Scottish records are limited to British Transport Police.</p>
+        <ul><li><a href="https://data.police.uk/docs/method/crime-street/">Police API</a></li><li><a href="https://postcodes.io/">Postcodes.io</a></li></ul>
+      </div>
+      <a class="button" href="https://github.com/Shruti2208/NeighbourhoodPulse">View the Android project</a>
+    </section>
+  </main>
+  <footer class="wrap site-footer">Neighbourhood Pulse · Built with Kotlin and Jetpack Compose</footer>
+</body>
+</html>
