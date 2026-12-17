@@ -2,6 +2,8 @@
 
 Neighbourhood Pulse is a native Android app for exploring recorded crime around a UK postcode. It shows monthly incident totals, a category breakdown, and a six-month trend for the same area.
 
+[Visit the Neighbourhood Pulse website](https://shruti2208.github.io/NeighbourhoodPulse/)
+
 ## Features
 
 - **Postcode search** — Enter a UK postcode and tap **Explore area**, or use the keyboard’s Search action. The clear button empties the search field.
@@ -9,7 +11,8 @@ Neighbourhood Pulse is a native Android app for exploring recorded crime around 
 - **Category details** — Tap a category to see its incident count and share of the total for the selected area and month.
 - **Saved places** — Save or remove a postcode from the results screen. Saved postcodes stay on the device and appear on the home screen. Tap one to fetch its latest available report.
 - **Six-month trend** — Compare totals from the latest six published reporting months. Months that fail to load are marked **Unavailable** and can be retried separately.
-- **Lookup recovery** — The crime lookup error screen lets you try again or return to the postcode form.
+- **Lookup recovery** — The postcode form explains why a lookup failed and offers **Retry** for temporary errors. The crime lookup error screen offers **Try again** and **Back to search**.
+- **Light and dark themes** — The app follows your Android system theme.
 
 ## Screenshots
 
